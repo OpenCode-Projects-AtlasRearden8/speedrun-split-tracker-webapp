@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speedrun Split Tracker — Asdale Dynamics</title>
+<meta name="description" content="Local-first speedrun split timer by Asdale Dynamics, LLC">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    margin: 0; padding: 0; background: #f5f5f5; color: #1a1a1a;
+  }
+  header {
+    background: #1a1a1a; color: #fff; padding: 1rem; text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
+  header p { margin: 0.25rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+  nav { background: #2a2a2a; padding: 0.5rem 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  nav button {
+    background: transparent; color: #fff; border: 1px solid #555; padding: 0.35rem 0.75rem;
+    border-radius: 4px; cursor: pointer; font-size: 0.9rem; text-align: left;
+  }
+  nav button:hover { background: #444; }
+  main { max-width: 720px; margin: 1rem auto; padding: 0 1rem; }
+  section.hidden { display: none !important; }
+  section { hidden: false; }
+  h2 { font-size: 1.1rem; margin-bottom: 0.75rem; border-bottom: 2px solid #1a1a1a; padding-bottom: 0.25rem; }
+
+  /* Timer */
+  .timer-card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; text-align: center; }
+  #timer-display { font-size: 4rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .btn-row { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+  button {
+    background: #1a1a1a; color: #fff; border: none; padding: 0.6rem 1.1rem; border-radius: 6px;
+    cursor: pointer; font-size: 1rem; min-width: 90px;
+  }
+  button:hover { background: #444; }
+  button[aria-pressed="true"] { background: #8a2be2; }
+  .danger { background: #b00020; }
+  .danger:hover { background: #e00020; }
+  .ghost { background: transparent; color: #1a1a1a; border: 1px solid #1a1a1a; }
+  .ghost:hover { background: #eee; }
+
+  /* Splits table */
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: #fff; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+  th, td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid #eee; font-size: 0.95rem; }
+  th { background: #f0f0f0; color: #444; font-weight: 600; }
+  td.delta.faster { color: #006400; font-weight: 600; }
+  td.delta.slower { color: #b00020; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Lists / forms */
+  ul { list-style: none; padding: 0; margin: 0; }
+  li.route-btn-item { margin-bottom: 0.5rem; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem; cursor: pointer; transition: background 0.1s; }
+  li.route-btn-item:hover { background: #eef; }
+  li.route-btn-item button { width: 100%; text-align: left; background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+  .meta { display: block; font-size: 0.8rem; color: #666; margin-top: 0.2rem; }
+  .empty { color: #666; font-style: italic; padding: 1rem 0; text-align: center; }
+
+  form { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  input[type="text"] { padding: 0.5rem; border: 1px solid #999; border-radius: 4px; flex: 1; min-width: 150px; font-size: 1rem; }
+
+  /* Help / dialog */
+  .help-panel { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1.25rem; margin-top: 1rem; }
+  .kbd { display: inline-block; background: #ddd; border: 1px solid #999; border-radius: 4px; padding: 0.15rem 0.45rem; margin: 0 0.15rem; font-family: monospace; font-size: 0.85rem; }
+  .hint { font-size: 0.85rem; color: #555; margin-top: 0.5rem; }
+  .credit { margin-top: 1.5rem; font-size: 0.85rem; color: #555; border-top: 1px solid #ddd; padding-top: 0.75rem; }
+
+  [aria-live="polite"] { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Speedrun Split Tracker</h1>
+  <p>Local-first run timer • split tracking • personal best vs gold splits • Asdale Dynamics, LLC</p>
+</header>
+<nav aria-label="Main navigation">
+  <button id="btn-home">Home</button>
+  <button id="btn-export">Export JSON (E)</button>
+  <button id="btn-import-trigger">Import JSON (I)</button>
+  <button id="btn-help">Help (H)</button>
+</nav>
+<main>
+  <section id="home">
+    <h2>Routes</h2>
+    <form id="route-form">
+      <label for="new-route-name">Create route</label>
+      <input type="text" id="new-route-name" placeholder="e.g. FFXIV Any%" aria-label="Route name">
+      <button type="button" id="btn-create-route">Create</button>
+    </form>
+    <ul id="route-list" role="list"></ul>
+    <p class="hint">Tap a route to start timing. Runs save automatically to your browser (localStorage). No cloud, no account.</p>
+  </section>
+
+  <section id="timer" hidden>
+    <div class="timer-card">
+      <div id="current-route" style="font-size:0.95rem;font-weight:600;margin-bottom:0.5rem;"></div>
+      <div id="timer-display" role="timer" aria-live="polite">0:00.00</div>
+      <div class="btn-row">
+        <button id="btn-start-pause">Start</button>
+        <button id="btn-split">Split</button>
+        <button id="btn-reset" class="ghost">Reset</button>
+        <button id="btn-finish" class="danger">Finish & Save</button>
+        <button id="btn-home">Home</button>
+      </div>
+    </div>
+    <h2>Splits</h2>
+    <table>
+      <thead><tr><th>#</th><th>Time</th><th>Segment</th><th>vs PB</th><th>vs Gold</th><th>Gold</th></tr></thead>
+      <tbody id="splits-body"></tbody>
+    </table>
+    <p id="pb-summary" style="margin-top:1rem;font-weight:600;"></p>
+    <p id="gold-summary" style="margin-top:0.5rem;font-size:0.9rem;color:#555;"></p>
+  </section>
+
+  <section id="help" hidden class="help-panel">
+    <h2>Help</h2>
+    <p>Shortcuts: <span class="kbd">Space</span> start/pause &nbsp; <span class="kbd">S</span> add split &nbsp; <span class="kbd">R</span> reset &nbsp; <span class="kbd">E</span> export JSON &nbsp; <span class="kbd">I</span> import JSON &nbsp; <span class="kbd">G</span> toggle gold splits &nbsp; <span class="kbd">Esc</span> home</p>
+    <p><strong>Gold splits</strong> = your fastest segment time ever on this route. <strong>vs PB</strong> and <strong>vs Gold</strong> show if a split was faster (−) or slower (+) than your best.</p>
+    <p class="hint">All data stays in your browser's localStorage. Export JSON to back up runs; import to restore.</p>
+    <button id="btn-close-help">Back home</button>
+  </section>
+
+  <input type="file" id="import-file" accept=".json" hidden>
+
+  <div class="credit">
+    Built by <strong>Asdale Dynamics, LLC</strong> (Indiana, formed Oct 2026) — beginner-friendly AI education, books, and practical tools.
+  </div>
+  <div id="live-region" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

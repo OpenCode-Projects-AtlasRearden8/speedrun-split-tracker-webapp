@@ -1,0 +1,6 @@
+Problem: Hobby speedrunners in Indiana manually time runs on phone stopwatches, then retype split times into spreadsheets or online trackers; errors creep in when they pause/resume, and personal bests are scattered across devices with no local comparison.
+Who: Amateur speedrunners (ages 15-35) who practice solo at home using a phone stopwatch and want a simple offline tool to record, compare, and export runs without internet or accounts.
+Today: They open Google Sheets or speedrun.com, type each split by hand, lose data when the browser crashes, and cannot pause a run mid-session without losing the timer state; personal bests live in separate tabs and never update automatically.
+Alternatives: (1) speedrun.com Gold Splits – requires login, cloud-only, no local storage, paid tiers for advanced features; (2) Overclocked.io – desktop install needed, syncs to cloud, UI assumes tournament use, not beginner-friendly for solo practice.
+Why this wins: Runs entirely in the browser as a static HTML/JS file; saves every run to localStorage as JSON; start/pause/resume with keyboard shortcuts; shows gold splits and personal best side-by-side; zero dependencies, no CDN, no cloud, works offline on any phone or laptop.
+VERDICT: BUILD

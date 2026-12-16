@@ -1,0 +1,10 @@
+{
+  "name": "speedrun-split-tracker",
+  "version": "1.0.0",
+  "description": "Local-first static HTML/JS web app for hobby speedrunners timing runs with phone stopwatches (splits, start/pause, personal best vs gold splits, localStorage JSON export). No CDN, no cloud, no game assets.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
